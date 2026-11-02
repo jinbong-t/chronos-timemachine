@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>고장 난 타임머신</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/svg+xml" href="favicon.svg"><meta name="theme-color" content="#04060c"><title>고장 난 타임머신</title>
 <style>html,body{margin:0;height:100%;background:#04060c;color:#29e6ff;font-family:sans-serif}#boot{display:grid;place-items:center;height:100%;letter-spacing:.3em;font-size:14px}</style></head>
 <body><div id="boot">CHRONOS BOOTING…</div>
 <script>
@@ -32,6 +32,7 @@
     var c1 = ar.indexOf('/*@@CSS@@*/\n'), c2 = ar.indexOf('/*@@JS@@*/\n');
     var put = function(marker, s){ var k = html.indexOf(marker); if (k >= 0) html = html.slice(0, k) + s + html.slice(k); };
     if (c1 > 0 && c2 > c1) { put('<title>', ar.slice(0, c1)); put('</style>', ar.slice(c1 + 12, c2)); put('/* ===== trick puzzles', ar.slice(c2 + 11)); }
+    if (html.indexOf('rel="icon"') < 0) put('<title>', (document.head.innerHTML.match(/<link rel="icon"[^>]*>/g) || []).join('') + '<meta name="theme-color" content="#04060c">');
     document.open(); document.write(html); document.close();
   }).catch(function(e){
     document.getElementById('boot').textContent = '크로노스를 불러오지 못했습니다. 새로고침해 주세요. (' + e.message + ')';
