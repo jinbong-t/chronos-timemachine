@@ -87,16 +87,20 @@ async function arStart() {
       a.onTargetLost = () => card.classList.remove('show');
     }
     const {renderer, cssRenderer, scene, cssScene, camera} = m;
+    const run = arRun;
     await m.start();
+    if (arRun !== run) { try { m.stop(); } catch (e) {} arClearUI(); return; }
     renderer.setAnimationLoop(() => { renderer.render(scene, camera); cssRenderer.render(cssScene, camera); });
   } catch (e) {
+    arClearUI();
     const ms = $('#armsg'); if (ms) ms.innerHTML = `<div class="msg no">AR을 시작하지 못했어요. ${esc(e && e.message || '')}<br>카메라 권한을 허용했는지 확인하고, 안 되면 선생님께 알려 주세요.</div><button class="btn ghost small" data-act="arManual">수동 판독 (설계도 직접 보기)</button>`;
   }
 }
+function arClearUI() { document.querySelectorAll('.mindar-ui-overlay').forEach(el => el.remove()); }
 function arStop() {
   if (!arRun) return; const r = arRun; arRun = null;
   try { if (r.m) { r.m.renderer.setAnimationLoop(null); r.m.stop(); } } catch (e) {}
-  r.wrap.remove();
+  r.wrap.remove(); arClearUI();
 }
 function arManual() {
   const T = St.T; T.ar = T.ar || {}; AR.need.forEach(k => T.ar[k] = true); save();
