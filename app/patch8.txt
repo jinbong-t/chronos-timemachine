@@ -8,3 +8,13 @@ const m = /^t([1-9])$/.exec(h);
 ====NEW
 <p class="muted">탑승권 QR로 들어오면 이 화면은 건너뜁니다.</p>${/^t[1-9]$/.test(lsGet('chronos2:myteam') || '') ? `<p><button class="btn" data-pick="${lsGet('chronos2:myteam')}">이 태블릿은 ${lsGet('chronos2:myteam').slice(1)}모둠 · 이어서 하기 ▸</button></p>` : ''}
 >>>>END
+<<<<OLD
+if (St.T && s && s.resetAt && St.T.createdAt < s.resetAt) { St.T = freshTeam(tid); resetDevices(); save(true); }
+====NEW
+if (St.T && s && s.resetAt && St.T.createdAt < s.resetAt) { St.T = freshTeam(tid); St.draft = null; St.finaleShown = false; St.crack = null; St.msg = {}; resetDevices(); save(true); }
+>>>>END
+<<<<OLD
+St.T.joinAt = now(); St.crack = null; St.leaving = false; resetDevices(); Store.putTeam(
+====NEW
+St.T.joinAt = now(); St.crack = null; St.leaving = false; St.draft = null; St.finaleShown = false; St.msg = {}; resetDevices(); Store.putTeam(
+>>>>END
