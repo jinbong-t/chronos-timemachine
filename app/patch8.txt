@@ -1,0 +1,10 @@
+<<<<OLD
+const m = /^t([1-9])$/.exec(h) || (!h && lsGet('chronos2:myteam') && /^t([1-9])$/.exec(lsGet('chronos2:myteam')));
+====NEW
+const m = /^t([1-9])$/.exec(h);
+>>>>END
+<<<<OLD
+<p class="muted">탑승권 QR로 들어오면 이 화면은 건너뜁니다.</p>
+====NEW
+<p class="muted">탑승권 QR로 들어오면 이 화면은 건너뜁니다.</p>${/^t[1-9]$/.test(lsGet('chronos2:myteam') || '') ? `<p><button class="btn" data-pick="${lsGet('chronos2:myteam')}">이 태블릿은 ${lsGet('chronos2:myteam').slice(1)}모둠 · 이어서 하기 ▸</button></p>` : ''}
+>>>>END
