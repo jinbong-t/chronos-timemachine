@@ -1,0 +1,81 @@
+<<<<OLD
+  return {mode, init, onClass, setClass, onSession, patchSession, onTeam, onTeams, saveTeam, resetClass};
+====NEW
+  async function getClassData(c) { if (mode === 'local') { const o = {}; for (let i=1;i<=TEAM_COUNT;i++){ const v = lsGet(tKey(c,'t'+i)); if (v) o['t'+i] = v; } return {sess: lsGet(sKey(c)) || {phase:'lobby'}, teams: o}; }
+    const [s, q] = await Promise.all([fs.doc('chronos_classes/' + c).get(), fs.collection('chronos_classes/' + c + '/teams').get()]); const o = {}; q.forEach(d => o[d.id] = d.data()); return {sess: s.exists ? s.data() : {phase:'lobby'}, teams: o}; }
+  function putTeam(c, t, data) { if (mode === 'local') { lsSet(tKey(c,t), data); post({kind:'team', t}); return Promise.resolve(); } return fs.doc('chronos_classes/' + c + '/teams/' + t).set(data); }
+  function resetTeam(c, t) { const f = freshTeam(t); f.resetReq = now(); f.createdAt = f.resetReq; return putTeam(c, t, f); }
+  function deleteTeam(c, t) { if (mode === 'local') { try { localStorage.removeItem(tKey(c,t)); } catch(e) {} post({kind:'team', t}); return Promise.resolve(); } return fs.doc('chronos_classes/' + c + '/teams/' + t).delete(); }
+  async function deleteClass(c) { if (mode === 'local') return resetClass(c); const q = await fs.collection('chronos_classes/' + c + '/teams').get(); const b = fs.batch(); q.forEach(d => b.delete(d.ref)); b.delete(fs.doc('chronos_classes/' + c)); await b.commit(); return fs.doc('chronos/config').set({classes: firebase.firestore.FieldValue.arrayRemove(c)}, {merge:true}); }
+  return {mode, init, onClass, setClass, onSession, patchSession, onTeam, onTeams, saveTeam, resetClass, getClassData, putTeam, resetTeam, deleteTeam, deleteClass};
+>>>>END
+<<<<OLD
+if (remote && remote.warpReq && remote.warpReq === St.T.scene && !St.T.warped[St.T.scene]) applyWarp();
+====NEW
+if (remote && remote.resetReq && remote.resetReq > (St.T.createdAt || 0)) { St.T = Object.assign(freshTeam(tid), remote); St.T.joinAt = now(); St.crack = null; St.leaving = false; resetDevices(); Store.putTeam(cls, tid, St.T); renderStudent(); return; }
+      if (remote && remote.warpReq && remote.warpReq === St.T.scene && !St.T.warped[St.T.scene]) applyWarp();
+>>>>END
+<<<<OLD
+<button class="btn small ghost" data-act="copyTsv">근거 문장 복사(구글 시트용)</button>
+====NEW
+<button class="btn small" data-act="xlsxAll">모든 반 엑셀</button><button class="btn small ghost" data-act="copyTsv">근거 문장 복사(구글 시트용)</button>
+>>>>END
+<<<<OLD
+if (!ts.length) return `<div class="notice">아직 접속한 모둠이 없습니다. 학생 태블릿에서 탑승권 QR(주소 끝 #t1 ~ #t8)로 접속하면 여기에 나타납니다.</div>`;
+====NEW
+if (!ts.length) return `<div class="row">${clsSelect('dashSel')}</div><div class="notice">아직 접속한 모둠이 없습니다. 학생 태블릿에서 탑승권 QR(주소 끝 #t1 ~ #t8)로 접속하면 여기에 나타납니다.</div>` + mgmtHTML();
+>>>>END
+<<<<OLD
+${T.finished ? '' : `<div class="row"><button class="btn small ghost" data-act="warp" data-t="${t}">타임워프 (현재 장면 건너뛰기)</button></div>`}
+====NEW
+<div class="row">${T.finished ? '' : `<button class="btn small ghost" data-act="warp" data-t="${t}">타임워프 (현재 장면 건너뛰기)</button>`}<button class="btn small ghost" style="--c:var(--amber)" data-act="teamReset" data-t="${t}">기록 지우고 처음부터</button><button class="btn small ghost" style="--c:var(--red)" data-act="teamDel" data-t="${t}">목록에서 삭제</button></div>
+>>>>END
+<<<<OLD
+</article>`; }).join('')}</div>`;
+====NEW
+</article>`; }).join('')}</div>` + mgmtHTML();
+>>>>END
+<<<<OLD
+<div class="row"><button class="btn ghost" data-act="reset">이 반 기록 초기화</button><span id="resetConfirm"></span></div>
+====NEW
+<div class="row"><button class="btn ghost" data-act="reset">이 반 기록 초기화</button><span id="resetConfirm"></span></div>
+    <div class="row"><button class="btn ghost" data-act="xlsxAll">모든 반 엑셀 저장</button><button class="btn ghost" style="--c:var(--red)" data-act="allReset">모든 반 기록 초기화</button>${Tc.cls !== Tc.active ? `<button class="btn ghost" style="--c:var(--red)" data-act="clsDel">${esc(Tc.cls)}반 삭제</button>` : ''}</div>
+>>>>END
+<<<<OLD
+if (a === 'xlsx') { exportXlsx(b); return; }
+====NEW
+if (a === 'xlsxAll') { exportAll(); return; }
+  if (a === 'teamReset') { const t = b.dataset.t, n = t.slice(1); if (confirm(`${n}모둠의 기록을 모두 지우고 처음(S#1)부터 다시 시작할까요?\n그 모둠 태블릿 화면도 처음으로 돌아가요. 되돌릴 수 없어요.`)) Store.resetTeam(Tc.cls, t).then(() => toast(`${n}모둠 기록을 지웠어요`, '태블릿이 처음 화면으로 돌아갑니다')); return; }
+  if (a === 'teamDel') { const t = b.dataset.t, n = t.slice(1); if (confirm(`${n}모둠을 이 반 목록에서 삭제할까요? 기록도 함께 지워져요.\n(쓰지 않는 모둠·시험용 모둠을 정리할 때 쓰세요. 그 태블릿이 켜져 있으면 다시 나타나요.)`)) Store.deleteTeam(Tc.cls, t).then(() => toast(`${n}모둠을 삭제했어요`)); return; }
+  if (a === 'clsReset') { if (confirm(`${Tc.cls}반의 모든 모둠 기록을 지울까요? 되돌릴 수 없어요.\n(먼저 엑셀로 저장해 두는 걸 권해요)`)) { const c = Tc.cls; Store.resetClass(c).then(() => toast(`${c}반 기록을 초기화했어요`)); } return; }
+  if (a === 'allReset') { const cls = (Tc.classes && Tc.classes.length) ? Tc.classes.slice() : [Tc.cls]; const v = prompt(`모든 반(${cls.join(', ')})의 기록을 지웁니다. 되돌릴 수 없어요.\n먼저 ‘모든 반 엑셀’로 저장했는지 확인하세요.\n\n계속하려면 초기화 라고 입력하세요.`); if ((v || '').trim() === '초기화') Promise.all(cls.map(c => Store.resetClass(c))).then(() => toast('모든 반 기록을 초기화했어요', cls.length + '개 반')); else if (v != null) toast('취소했어요', '‘초기화’를 정확히 입력해야 지워져요'); return; }
+  if (a === 'clsDel') { if (Tc.cls === Tc.active) { alert('지금 수업 중인 반은 삭제할 수 없어요. 다른 반으로 수업을 시작한 뒤 삭제하세요.'); return; } const c = Tc.cls; if (confirm(`${c}반을 기록과 함께 삭제할까요? 반 목록에서도 사라지고 되돌릴 수 없어요.`)) Store.deleteClass(c).then(() => { Tc.view = null; subscribeCls(Tc.active); renderTeacher(); toast(`${c}반을 삭제했어요`); }); return; }
+  if (a === 'xlsx') { exportXlsx(b); return; }
+>>>>END
+<<<<OLD
+function exportPng() {
+====NEW
+function mgmtHTML() {
+  return `<div class="frame mgmt" style="margin-top:14px;display:grid;gap:8px;padding:12px 16px;--c:var(--amber)"><div class="lbl">Records · 기록 관리</div><div class="row"><button class="btn small" data-act="xlsxAll">모든 반 엑셀 저장</button><button class="btn small ghost" style="--c:var(--amber)" data-act="clsReset">${esc(Tc.cls)}반 기록 초기화</button><button class="btn small ghost" style="--c:var(--red)" data-act="allReset">모든 반 기록 초기화</button></div><p class="muted small" style="margin:0">모둠 하나만 지우려면 모둠 카드의 ‘기록 지우고 처음부터’ · ‘목록에서 삭제’를 누르세요. 지운 기록은 되돌릴 수 없으니 먼저 엑셀로 저장하세요.</p></div>`;
+}
+async function exportAll() {
+  const cls = (Tc.classes && Tc.classes.length) ? Tc.classes.slice() : [Tc.cls]; exportMsg('모든 반 기록을 모으는 중…'); toast('모든 반 기록을 모으는 중…', cls.length + '개 반');
+  const per = [];
+  try { for (const c of cls) { const d = await Store.getClassData(c); const keep = [Tc.cls, Tc.teams, Tc.sess]; Tc.cls = c; Tc.teams = d.teams || {}; Tc.sess = d.sess || {}; let rows; try { rows = exportRows(); } finally { [Tc.cls, Tc.teams, Tc.sess] = keep; } per.push([c, rows]); } }
+  catch (e) { toast('기록을 불러오지 못했어요', '인터넷 연결을 확인하세요'); return; }
+  const head = per.length ? per[0][1][0] : [], all = [head]; per.forEach(([c, r]) => r.slice(1).forEach(x => all.push(x)));
+  if (all.length < 2) { exportMsg('저장할 모둠 기록이 아직 없어요.'); toast('저장할 기록이 아직 없어요'); return; }
+  const d = new Date(), p = n => String(n).padStart(2,'0'), name = ext => `chronos_all_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.${ext}`;
+  try {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb = XLSX.utils.book_new(), cols = head.map((h, i) => ({wch: i < 7 ? 12 : i >= 15 ? 10 : 34}));
+    const ws = XLSX.utils.aoa_to_sheet(all); ws['!cols'] = cols; XLSX.utils.book_append_sheet(wb, ws, '전체');
+    const used = {}; per.forEach(([c, r]) => { if (r.length < 2) return; let nm = (String(c).replace(/[\\/?*\[\]:]/g, '_').slice(0, 26) || 'x') + '반'; while (used[nm]) nm += '_'; used[nm] = 1; const s = XLSX.utils.aoa_to_sheet(r); s['!cols'] = cols; XLSX.utils.book_append_sheet(wb, s, nm); });
+    XLSX.writeFile(wb, name('xlsx')); exportMsg('모든 반 엑셀을 저장했어요.'); toast('모든 반 엑셀을 저장했어요', (all.length - 1) + '개 모둠 기록');
+  } catch (e) {
+    const csv = '﻿' + all.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    saveBlob(new Blob([csv], {type:'text/csv;charset=utf-8'}), name('csv')); exportMsg('엑셀 도구를 불러오지 못해 CSV로 저장했어요.'); toast('CSV로 저장했어요', '엑셀에서 열 수 있어요');
+  }
+}
+function exportPng() {
+>>>>END
