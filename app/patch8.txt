@@ -18,3 +18,72 @@ St.T.joinAt = now(); St.crack = null; St.leaving = false; resetDevices(); Store.
 ====NEW
 St.T.joinAt = now(); St.crack = null; St.leaving = false; St.draft = null; St.finaleShown = false; St.msg = {}; resetDevices(); Store.putTeam(
 >>>>END
+<<<<OLD
+const elapsedSec = () => St.sess && St.sess.startedAt ? (now() - St.sess.startedAt)/1000 : 0;
+====NEW
+const elapsedSec = () => St.sess && St.sess.startedAt ? ((St.sess.pausedAt || now()) - St.sess.startedAt)/1000 : 0;
+>>>>END
+<<<<OLD
+prev.startedAt !== St.sess.startedAt) renderStudent();
+====NEW
+prev.startedAt !== St.sess.startedAt || prev.pausedAt !== St.sess.pausedAt) renderStudent();
+>>>>END
+<<<<OLD
+if (ph === 'lobby' || ph === 'opening' || !St.sess.startedAt) return renderWait(ph);
+====NEW
+if (ph === 'lobby' || ph === 'opening' || !St.sess.startedAt) return renderWait(ph);
+  if (ph === 'play' && St.sess.pausedAt) return renderPause();
+>>>>END
+<<<<OLD
+if (arRun && !(T && St.sess && (St.sess.phase || 'lobby') === 'play' && ['ar','asm'].includes(T.step))) arStop();
+====NEW
+if (arRun && !(T && St.sess && (St.sess.phase || 'lobby') === 'play' && !St.sess.pausedAt && ['ar','asm'].includes(T.step))) arStop();
+>>>>END
+<<<<OLD
+function renderWait(ph) {
+====NEW
+function renderPause() {
+  const T = St.T;
+  $('#app').innerHTML = `<div class="shell">${rail()}<main class="scene" style="--c:var(--c-${T.finished ? 6 : T.scene})"><div class="frame mission"><div class="center" style="min-height:56vh"><div class="inner"><div class="lbl">Chronos · time freeze</div><div class="huge rgb" style="font-size:clamp(34px,6vw,58px)">⏸ 일시정지</div><p>선생님이 다시 시작하면 지금 하던 곳에서 그대로 이어집니다.</p><p class="muted small">기록은 저장되어 있어요. 태블릿이 잠기거나 꺼져도 다시 열면 이어서 할 수 있어요.</p></div></div></div></main></div>`;
+}
+function renderWait(ph) {
+>>>>END
+<<<<OLD
+function startTeacher() {
+====NEW
+const tElapsed = () => Tc.sess.startedAt ? ((Tc.sess.pausedAt || now()) - Tc.sess.startedAt)/1000 : 0;
+function startTeacher() {
+>>>>END
+<<<<OLD
+if (el && Tc.sess.startedAt) el.textContent = fmt(GAME_SEC - (now()-Tc.sess.startedAt)/1000);
+====NEW
+if (el && Tc.sess.startedAt) el.textContent = fmt(GAME_SEC - tElapsed());
+>>>>END
+<<<<OLD
+<div class="lbl">Time remaining</div><div class="count" id="ptimer"
+====NEW
+<div class="lbl">${s.pausedAt ? '⏸ Paused · 일시정지' : 'Time remaining'}</div><div class="count" id="ptimer"
+>>>>END
+<<<<OLD
+fmt(GAME_SEC - (now()-(s.startedAt||now()))/1000)
+====NEW
+fmt(GAME_SEC - tElapsed())
+>>>>END
+<<<<OLD
+const el = Tc.sess.startedAt ? (now()-Tc.sess.startedAt)/1000 : 0;
+====NEW
+const el = tElapsed();
+>>>>END
+<<<<OLD
+<button class="btn small" data-act="ph-play">② 게임 시작</button>
+====NEW
+<button class="btn small" data-act="ph-play">② 게임 시작</button>${ph === 'play' && Tc.sess.startedAt ? (Tc.sess.pausedAt ? '<button class="btn small" style="--c:var(--mint)" data-act="resume">▶ 다시 시작</button>' : '<button class="btn small ghost" data-act="pause">⏸ 일시정지</button>') + '<button class="btn small ghost" data-act="plus5">+5분</button>' : ''}
+>>>>END
+<<<<OLD
+if (a === 'ph-climax') return Store.patchSession(Tc.cls, {phase:'climax', climaxAt: now()});
+====NEW
+if (a === 'pause') { if (!Tc.sess.pausedAt) Store.patchSession(Tc.cls, {pausedAt: now()}); return; }
+  if (a === 'resume') { const s = Tc.sess; if (s.pausedAt) Store.patchSession(Tc.cls, {startedAt: (s.startedAt || now()) + (now() - s.pausedAt), pausedAt: null}); return; }
+  if (a === 'plus5') { const s = Tc.sess; if (s.startedAt) { Store.patchSession(Tc.cls, {startedAt: s.startedAt + 5*60*1000}); toast('남은 시간 +5분'); } return; }
+  if (a === 'ph-climax') return Store.patchSession(Tc.cls, {phase:'climax', climaxAt: now(), pausedAt: null});
+>>>>END
