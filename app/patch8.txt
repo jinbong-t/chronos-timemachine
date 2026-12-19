@@ -87,3 +87,18 @@ if (a === 'pause') { if (!Tc.sess.pausedAt) Store.patchSession(Tc.cls, {pausedAt
   if (a === 'plus5') { const s = Tc.sess; if (s.startedAt) { Store.patchSession(Tc.cls, {startedAt: s.startedAt + 5*60*1000}); toast('남은 시간 +5분'); } return; }
   if (a === 'ph-climax') return Store.patchSession(Tc.cls, {phase:'climax', climaxAt: now(), pausedAt: null});
 >>>>END
+<<<<OLD
+'교탁':['크로노스의 조종석(교탁) 아래','교탁 안쪽 윗판 아래']
+====NEW
+'교탁':['크로노스의 조종석(교탁) 위','교탁 위']
+>>>>END
+<<<<OLD
+<p>엔지니어는 <b>${SPOT[1]}의 봉투</b>에서 좌표 카드 한 장을 가져오세요.
+====NEW
+<p>엔지니어는 <b>${SPOT[1]}에 출력된 좌표 카드</b>를 한 장 가져오세요.
+>>>>END
+<<<<OLD
+<p>책상 위 클리어파일의 <b>‘미래에 도착하면 펼칠 것’ 띠지</b>를 뜯으세요.</p>
+====NEW
+<p>교실 어딘가에 <b>‘미래에 도착하면 펼칠 것’</b>이라고 적힌 띠지가 있습니다. 엔지니어는 그것을 찾아 모둠에 하나 가져오세요. 띠지 속에 2050년에서 온 단서가 있습니다.</p>
+>>>>END
